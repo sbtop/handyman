@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Trabajos Realizados - SBTOP Handyman</title>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    
+    <meta name="theme-color" content="#1976d2">
+    <link rel="icon" href="images/icon.png" type="image/png">
+</head>
+
+<body>
+
+    <header>
+        <h1>SBTOP HANDYMAN</h1>
+        <p>Trabajos Realizados</p>
+    </header>
+
+    <main class="container">
+        <div id="listaTrabajos" class="trabajos-grid">
+            <!-- Los trabajos se cargan aquí con JavaScript -->
+        </div>
+
+        <div id="loading" style="margin: 40px; font-size: 1.2rem;">
+            Cargando trabajos...
+        </div>
+
+        <div id="error" style="color: #ff4444; margin: 40px; display: none;">
+            No pudimos cargar los trabajos en este momento. Intenta más tarde.
+        </div>
+    </main>
+
+    <script type="module">
+        import { db } from './firebase.js';
+        import { collection, getDocs, query, orderBy } 
+               from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const listaTrabajos = document.getElementById('listaTrabajos');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+
+        async function cargarTrabajos() {
+            try {
+                // Puedes cambiar el orden: orderBy('fecha', 'desc') si agregas campo fecha
+                const q = query(collection(db, "trabajos")); // , orderBy('fecha', 'desc')
+                const querySnapshot = await getDocs(q);
+
+                loading.style.display = 'none';
+
+                if (querySnapshot.empty) {
+                    listaTrabajos.innerHTML = '<p style="font-size:1.3rem; color:#aaa;">Aún no hay trabajos publicados.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+
+                    // Usamos valores por defecto si faltan campos
+                    const foto = data.foto || 'https://via.placeholder.com/400x300?text=Sin+Foto';
+                    const descripcion = data.descripcion || 'Trabajo realizado';
+                    const precio = data.precio ? `$${Number(data.precio).toLocaleString('es-US')}` : 'Consultar precio';
+
+                    listaTrabajos.innerHTML += `
+                        <div class="trabajo-card">
+                            <img src="${foto}" alt="${descripcion}" loading="lazy">
+                            <div class="info">
+                                <p class="descripcion">${descripcion}</p>
+                                <p class="precio">${precio}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } catch (error) {
+                console.error("Error al cargar trabajos:", error);
+                loading.style.display = 'none';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Ejecutar al cargar la página
+        cargarTrabajos();
+    </script>
+
+</body>
+</html>

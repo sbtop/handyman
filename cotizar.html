@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Cotizar Trabajo - SBTOP Handyman</title>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    
+    <meta name="theme-color" content="#1976d2">
+    <link rel="icon" href="images/icon.png" type="image/png">
+</head>
+
+<body>
+
+    <header>
+        <h1>SBTOP HANDYMAN</h1>
+        <p>Cotizar Trabajo</p>
+    </header>
+
+    <main class="container">
+        <form id="formCotizar" class="form-cotizar">
+            <label for="tipo">Tipo de servicio:</label>
+            <select id="tipo" required>
+                <option value="">-- Selecciona el tipo --</option>
+                <option value="instalacion">Instalación (MotoHorn, TV, estanterías, etc.)</option>
+                <option value="electricidad">Electricidad menor (luces, tomacorrientes, ventiladores)</option>
+                <option value="reparacion">Reparación (puertas, drywall, plomería menor, etc.)</option>
+                <option value="mantenimiento">Mantenimiento general</option>
+                <option value="otro">Otro (describe abajo)</option>
+            </select>
+
+            <label for="descripcion">Describe tu trabajo (detalles ayudan a dar mejor estimado):</label>
+            <textarea id="descripcion" rows="5" placeholder="Ej: Necesito instalar un MotoHorn en la puerta principal, Miramar. Incluye materiales si es necesario." required></textarea>
+
+            <label for="ubicacion">Ciudad / Área (ej: Miramar, Pembroke Pines):</label>
+            <input type="text" id="ubicacion" placeholder="Miramar, FL" required>
+
+            <button type="button" onclick="enviarCotizacion()">Enviar y ver estimado</button>
+        </form>
+
+        <div id="resultado" class="resultado"></div>
+        <div id="loading" style="display:none; margin:20px; font-size:1.2rem;">Enviando...</div>
+        <div id="error" style="color:#ff4444; display:none; margin:20px;">Error al enviar. Intenta de nuevo o contáctanos por WhatsApp.</div>
+    </main>
+
+    <script type="module">
+        import { db } from './firebase.js';
+        import { collection, addDoc, serverTimestamp } 
+               from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        async function enviarCotizacion() {
+            const tipo = document.getElementById('tipo').value;
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const ubicacion = document.getElementById('ubicacion').value.trim();
+            const resultadoDiv = document.getElementById('resultado');
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+
+            if (!tipo || !descripcion || !ubicacion) {
+                alert('Por favor completa todos los campos.');
+                return;
+            }
+
+            loading.style.display = 'block';
+            resultadoDiv.innerHTML = '';
+            errorDiv.style.display = 'none';
+
+            // Estimado aproximado según tipo (rangos 2026 Florida)
+            let estimado = '';
+            switch(tipo) {
+                case 'instalacion':
+                    estimado = '$150 - $400 (aprox.)';
+                    break;
+                case 'electricidad':
+                    estimado = '$120 - $300 (aprox.)';
+                    break;
+                case 'reparacion':
+                    estimado = '$150 - $350 (aprox.)';
+                    break;
+                case 'mantenimiento':
+                    estimado = '$100 - $250 (aprox.)';
+                    break;
+                default:
+                    estimado = '$80 - $500 (depende de detalles)';
+            }
+
+            resultadoDiv.innerHTML = `
+                <h3>Estimado aproximado: ${estimado}</h3>
+                <p>¡Gracias! Tu solicitud ha sido enviada. Te contactaremos pronto para confirmar detalles y precio exacto.</p>
+                <p><strong>Nota:</strong> Este es solo un rango orientativo. El precio final depende de inspección, materiales y tiempo real.</p>
+            `;
+
+            try {
+                // Guardar en Firestore (colección "cotizaciones")
+                await addDoc(collection(db, "cotizaciones"), {
+                    tipo: tipo,
+                    descripcion: descripcion,
+                    ubicacion: ubicacion,
+                    fecha: serverTimestamp(),
+                    estado: "nueva"
+                });
+                console.log("Cotización guardada en Firestore");
+            } catch (err) {
+                console.error("Error al guardar:", err);
+                errorDiv.style.display = 'block';
+                resultadoDiv.innerHTML += '<p style="color:#ff4444;">(No se pudo guardar en la base, pero ya tienes el estimado)</p>';
+            }
+
+            loading.style.display = 'none';
+
+            // Limpia formulario opcional
+            // document.getElementById('formCotizar').reset();
+        }
+    </script>
+
+</body>
+</html>

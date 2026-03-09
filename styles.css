@@ -1,0 +1,120 @@
+/* ==========================================
+   Estilos generales - SBTOP Handyman
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0f0f0f;
+    color: #ffffff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+header {
+    background: #000000;
+    padding: 25px 15px;
+    border-bottom: 3px solid #ffd000;
+}
+
+h1 {
+    color: #ffd000;
+    margin: 0;
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+header p {
+    color: #cccccc;
+    margin: 8px 0 0;
+    font-size: 1.1rem;
+}
+
+/* Menú principal (botones) */
+.menu {
+    margin: 50px auto;
+    max-width: 500px;
+    padding: 0 20px;
+}
+
+button {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 20px auto;
+    padding: 18px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    background: #ffd000;
+    color: #000000;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 10px rgba(255, 208, 0, 0.3);
+}
+
+button:hover {
+    background: #ffea4d;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(255, 208, 0, 0.5);
+}
+
+button:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 6px rgba(255, 208, 0, 0.4);
+}
+
+/* Para formularios (cotizar y contacto) */
+input, select, textarea {
+    width: 100%;
+    max-width: 400px;
+    padding: 14px;
+    margin: 12px auto;
+    font-size: 1.1rem;
+    border: 2px solid #444;
+    border-radius: 8px;
+    background: #1a1a1a;
+    color: white;
+    display: block;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #ffd000;
+    box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.25);
+}
+
+textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+/* Contenedor general para páginas con contenido */
+.container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+/* Responsive - para celulares */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 2.2rem;
+    }
+    
+    button {
+        font-size: 1.2rem;
+        padding: 16px;
+    }
+    
+    .menu {
+        margin: 30px auto;
+    }
